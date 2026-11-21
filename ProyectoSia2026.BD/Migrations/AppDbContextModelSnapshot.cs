@@ -17,10 +17,27 @@ namespace ProyectoSia2026.BD.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.8")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("ProyectoSia2026.BD.Data.Entities.Cargos", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Cargos");
+                });
 
             modelBuilder.Entity("ProyectoSia2026.BD.Data.Entities.ContactosEmpresas", b =>
                 {
@@ -29,6 +46,9 @@ namespace ProyectoSia2026.BD.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CargoId")
+                        .HasColumnType("int");
 
                     b.Property<int>("DNI")
                         .HasColumnType("int");
@@ -49,6 +69,8 @@ namespace ProyectoSia2026.BD.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CargoId");
 
                     b.HasIndex("EmpresaId");
 
@@ -117,15 +139,18 @@ namespace ProyectoSia2026.BD.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("CargoEmpleado")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("CargoId")
+                        .HasColumnType("int");
 
                     b.Property<string>("DNI")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DireccionHogarEmpleado")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -141,6 +166,8 @@ namespace ProyectoSia2026.BD.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CargoId");
 
                     b.HasIndex("EmpresaId");
 
@@ -424,11 +451,19 @@ namespace ProyectoSia2026.BD.Migrations
 
             modelBuilder.Entity("ProyectoSia2026.BD.Data.Entities.ContactosEmpresas", b =>
                 {
+                    b.HasOne("ProyectoSia2026.BD.Data.Entities.Cargos", "Cargo")
+                        .WithMany("Contactos")
+                        .HasForeignKey("CargoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ProyectoSia2026.BD.Data.Entities.Empresas", "Empresa")
                         .WithMany("ContactosEmpresas")
                         .HasForeignKey("EmpresaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Cargo");
 
                     b.Navigation("Empresa");
                 });
@@ -454,11 +489,19 @@ namespace ProyectoSia2026.BD.Migrations
 
             modelBuilder.Entity("ProyectoSia2026.BD.Data.Entities.EmpleadosPropios", b =>
                 {
+                    b.HasOne("ProyectoSia2026.BD.Data.Entities.Cargos", "Cargo")
+                        .WithMany("Empleados")
+                        .HasForeignKey("CargoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ProyectoSia2026.BD.Data.Entities.Empresas", "Empresa")
                         .WithMany("EmpleadosPropios")
                         .HasForeignKey("EmpresaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Cargo");
 
                     b.Navigation("Empresa");
                 });
@@ -574,6 +617,13 @@ namespace ProyectoSia2026.BD.Migrations
                     b.Navigation("Empleado");
 
                     b.Navigation("Obra");
+                });
+
+            modelBuilder.Entity("ProyectoSia2026.BD.Data.Entities.Cargos", b =>
+                {
+                    b.Navigation("Contactos");
+
+                    b.Navigation("Empleados");
                 });
 
             modelBuilder.Entity("ProyectoSia2026.BD.Data.Entities.ContactosEmpresas", b =>

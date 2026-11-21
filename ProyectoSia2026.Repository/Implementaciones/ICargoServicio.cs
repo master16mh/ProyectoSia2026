@@ -1,11 +1,13 @@
-﻿using ProyectoSia2026.Shared.DTOS.Cargos;
+﻿using ProyectoSia2026.BD.Data.Entities;
+using ProyectoSia2026.Shared.DTOS.Cargos;
 
 namespace ProyectoSia2026.Repository.Implementaciones
 {
     public interface ICargoServicio
     {
-        Task<string> AddRole(CargosDTO cargos);
         Task<List<CargosDTO>> GetRoles();
-        Task<string> UpdateRole(CargosDTO modifyCargos);
+        Task<Cargos> GetRolesById(int Id);
+        Task<string> AddRole(CargosDTO cargos);
+        Task<string> UpdateRole(Cargos cargos, int cargoId);
     }
 }

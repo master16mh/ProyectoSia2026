@@ -9,8 +9,6 @@ namespace ProyectoSia2026.Shared.DTOS.Cargos
 {
     public class CargosDTO
     {
-        public int Id { get; set; }
-
         public string Nombre { get; set; }
     }
 }

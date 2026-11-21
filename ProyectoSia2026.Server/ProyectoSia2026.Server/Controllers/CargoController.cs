@@ -33,22 +33,45 @@ namespace ProyectoSia2026.Server.Controllers
             return Ok(roles);
         }
 
+        [HttpGet("Id/{id:int}")]
+        public async Task<ActionResult<CargosDTO>> GetRolesById(int id)
+        {
+            var roles = await cargoServicio.GetRolesById(id);
+            if (roles == null)
+            {
+                return NotFound();
+            }
+            return Ok(new CargosDTO
+            {
+                  Nombre = roles.Nombre
+            });
+        }
+
         [HttpPost]
         public async Task<ActionResult> Post(CargosDTO cargos)
         {
             var rolesCargar = new Cargos
             {
-                Id = cargos.Id,
                 Nombre = cargos.Nombre
             };
             var resultado = await cargoServicio.AddRole(cargos);
             return Ok(resultado);
         }
 
-        //[HttpPut("Id/{id:int}")]
-        //public async Task<ActionResult> Put(CargosDTO cargos, int id)
-        //{
-        //    var cargoModificar = await cargoServicio.
-        //}
+        [HttpPut("Id/{id:int}")]
+        public async Task<ActionResult> Put(CargosModificarDTO cargoModificarDTO, int id)
+        {
+            var cargoModificar = await cargoServicio.GetRolesById(id);
+
+            if(cargoModificar == null)
+            {
+                return NotFound();
+            }
+
+            cargoModificar.Nombre = cargoModificarDTO.Nombre;
+
+            var resultado = await cargoServicio.UpdateRole(cargoModificar, id);
+            return Ok(resultado);
+        }
     }
 }

@@ -26,7 +26,6 @@ namespace ProyectoSia2026.Repository.Servicios
             {
                 var roles = await dataBase.Cargos.Select(e => new CargosDTO
                 {
-                    Id = e.Id,
                     Nombre = e.Nombre,
 
                 }).ToListAsync();
@@ -43,11 +42,30 @@ namespace ProyectoSia2026.Repository.Servicios
             }
         }
 
+        public async Task<Cargos> GetRolesById(int rolesid)
+        {
+            try
+            {
+                var roles = await dataBase.Cargos.FirstOrDefaultAsync(r => r.Id == rolesid);
+                if (roles == null)
+                {
+                    Console.WriteLine("No se encontró el cargo especificado.");
+                    return null;
+                }
+                return roles;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+                return null;
+            }
+        }
+
         public async Task<string> AddRole(CargosDTO cargos)
         {
             try
             {
-                var ExistingRoles = await dataBase.Cargos.AnyAsync(r => r.Id == cargos.Id && r.Nombre == cargos.Nombre);
+                var ExistingRoles = await dataBase.Cargos.AnyAsync(r => r.Nombre == cargos.Nombre);
                 if (ExistingRoles)
                 {
                     return "Ya existe un cargo con ese Id o Nombre";
@@ -58,7 +76,6 @@ namespace ProyectoSia2026.Repository.Servicios
                 }
                 var NewRol = new Cargos
                 {
-                    Id = cargos.Id,
                     Nombre = cargos.Nombre
                 };
                 dataBase.Cargos.Add(NewRol);
@@ -72,11 +89,11 @@ namespace ProyectoSia2026.Repository.Servicios
             }
         }
 
-        public async Task<string> UpdateRole(CargosDTO modifyCargos)
+        public async Task<string> UpdateRole(Cargos modifyCargos, int cargoId)
         {
             try
             {
-                var existingRoles = await dataBase.Cargos.FirstOrDefaultAsync(r => r.Id == modifyCargos.Id);
+                var existingRoles = await dataBase.Cargos.FirstOrDefaultAsync(r => r.Id == cargoId);
                 if (existingRoles == null)
                 {
                     return "No existe el cargo";
@@ -87,6 +104,7 @@ namespace ProyectoSia2026.Repository.Servicios
                 }
                 existingRoles.Nombre = modifyCargos.Nombre;
 
+                dataBase.Cargos.Update(existingRoles);
                 await dataBase.SaveChangesAsync();
 
                 return "Cargo actualizado exitosamente.";
