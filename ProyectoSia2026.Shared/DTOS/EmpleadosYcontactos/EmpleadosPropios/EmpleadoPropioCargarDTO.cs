@@ -8,7 +8,6 @@ namespace ProyectoSia2026.Shared.DTOS.EmpleadosYcontactos.EmpleadosPropios
 {
     public class EmpleadoPropioCargarDTO
     {
-        public int EmpresaId { get; set; }
         public int CargoId { get; set; }
 
         public string Nombre { get; set; }

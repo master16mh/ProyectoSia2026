@@ -32,6 +32,12 @@ namespace ProyectoSia2026.BD
         {
             base.OnModelCreating(modelBuilder);
 
+            //garantizar que solamente exista una empresa propia
+            modelBuilder.Entity<Empresas>()
+                  .HasIndex(e => e.EsMiEmpresa)
+                  .IsUnique()
+                  .HasFilter("[EsMiEmpresa] = 1");
+
             // Presupuesto preciso
             modelBuilder.Entity<Obras>()
                 .Property(o => o.Presupuesto)

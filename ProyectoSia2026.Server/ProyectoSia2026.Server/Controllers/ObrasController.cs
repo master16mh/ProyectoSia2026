@@ -22,8 +22,8 @@ namespace ProyectoSia2026.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<List<ObraListaDTO>>> GetWorks()
         {
-            var obras = await obrasServicio.GetAllWorks();
-            return Ok(obras);
+            var works = await obrasServicio.GetAllWorks();
+            return Ok(works);
         }
 
         [HttpGet("Id/{id:int}")]
@@ -37,11 +37,22 @@ namespace ProyectoSia2026.Server.Controllers
             return Ok(work);
         }
 
-        [HttpGet("Nombre/{nombre}")]
-        public async Task<ActionResult<Obras>> GetWorkByName(string nombre)
+        [HttpGet("EmpresaNombre/{nombreEmpresa}")]
+        public async Task<ActionResult<List<ObraPorEmpresaDTO>>> GetWorksByEnterprise(string nombreEmpresa)
         {
-            var obras = await obrasServicio.GetWorkByName(nombre);
+            var obras = await obrasServicio.GetWorksByEnterprise(nombreEmpresa);
             if (obras == null || obras.Count == 0)
+            {
+                return NotFound();
+            }
+            return Ok(obras);
+        }
+
+        [HttpGet("ObraNombre/{nombreObra}")]
+        public async Task<ActionResult<ObraPorEmpresaDTO>> GetWorkByName(string nombreObra)
+        {
+            var obras = await obrasServicio.GetWorkByName(nombreObra);
+            if (obras == null)
             {
                 return NotFound();
             }
@@ -62,10 +73,6 @@ namespace ProyectoSia2026.Server.Controllers
             };
             var resultado = await obrasServicio.AddWork(obraCrear);
 
-            if (resultado != "OK")
-            {
-                return BadRequest(resultado);
-            }
             return Ok("Obra agregada exitosamente.");
         }
 

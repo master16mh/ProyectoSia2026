@@ -120,11 +120,17 @@ namespace ProyectoSia2026.Repository.Servicios
                     return "Faltan datos obligatorios en campos de la empresa.";
                 }
 
-                enterprise.Nombre = enterprise.Nombre;
-                enterprise.RazonSocial = enterprise.RazonSocial;
-                enterprise.CUIT = enterprise.CUIT;
-                enterprise.Direccion = enterprise.Direccion;
-                enterprise.Telefono = enterprise.Telefono;
+                if (enterprise.EsMiEmpresa)
+                {
+                    var yaExisteMiEmpresa = await dataBase.Empresas
+                        .AnyAsync(e => e.EsMiEmpresa);
+
+                    if (yaExisteMiEmpresa)
+                    {
+                        return "Ya existe una empresa propia registrada.";
+                    }
+                }
+
                 enterprise.Estado = EnumEstadoEmpresa.Vinculada;
 
                 await dataBase.Empresas.AddAsync(enterprise);

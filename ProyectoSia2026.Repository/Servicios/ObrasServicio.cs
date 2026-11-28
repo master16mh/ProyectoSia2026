@@ -25,7 +25,7 @@ namespace ProyectoSia2026.Repository.Servicios
         {
             try 
             { 
-               var works = await dataBase.Obras.Select( o => new ObraListaDTO
+               var works = await dataBase.Obras.Select(o => new ObraListaDTO
                {
                    
                    NombreObra = o.NombreObra,
@@ -65,41 +65,67 @@ namespace ProyectoSia2026.Repository.Servicios
             }
         }
 
-        public async Task<List<Obras>> GetWorkByName(string nombre)
+        public async Task<ObraPorEmpresaDTO> GetWorkByName(string nombre)
         {
             try
             {
-                var works = await dataBase.Obras.Where(o => EF.Functions.Collate(o.NombreObra, "Latin1_General_100_CI_AI").Contains(nombre)).ToListAsync();
-                if (works == null)
+                var works = await dataBase.Obras.Where(o => EF.Functions.Collate(o.NombreObra,"Latin1_General_100_CI_AI").Contains(nombre)).Select(o => new ObraPorEmpresaDTO
+                    {
+                        EmpresaAsociada = o.Empresa.Nombre,
+                        NombreObra = o.NombreObra,
+                        Descripcion = o.Descripcion,
+                        Ubicacion = o.Ubicacion,
+                        Presupuesto = o.Presupuesto,
+                        FechaUltimaHabilitacion = o.FechaUltimaHabilitacion,
+                        FechaVencimientoHabilitacion = o.FechaVencimientoHabilitacion,
+                        MotivoNoHabilitacion = o.MotivoNoHabilitacion,
+                        EstadoObra = o.EstadoObra,
+                        EstadoHabilitacionObra = o.EstadoHabilitacion
+                    }).ToListAsync();
+
+                if (works.Count == 0)
                 {
                     Console.WriteLine("No se encontraron obras con el nombre proporcionado.");
-                    return null;
+                    return new ObraPorEmpresaDTO();
                 }
-                return works;
+
+                return works.FirstOrDefault();
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error: {ex.Message}");
-                return null;
+                return new ObraPorEmpresaDTO();
             }
         }
-        public async Task<List<Obras>> GetWorksByEnterprise(int enterpriseId)
+        public async Task<List<ObraPorEmpresaDTO>> GetWorksByEnterprise(string nombreEmpresa)
         {
             try
             {
-                var enterprise = await dataBase.Empresas.Include(b => b.Obras).FirstOrDefaultAsync(b => b.Id == enterpriseId);
+                var enterprise = await dataBase.Empresas.Include(b => b.Obras).FirstOrDefaultAsync(b => EF.Functions.Collate(b.Nombre, "Latin1_General_100_CI_AI").Contains(nombreEmpresa));
 
                 if (enterprise == null)
                 {
                     Console.WriteLine("No existe la empresa.");
-                    return new List<Obras>();
+                    return new List<ObraPorEmpresaDTO>();
                 }
-                return enterprise.Obras.ToList();
+                return enterprise.Obras.Select(o => new ObraPorEmpresaDTO
+                {
+                    EmpresaAsociada = enterprise.Nombre,
+                    NombreObra = o.NombreObra,
+                    Descripcion = o.Descripcion,
+                    Ubicacion = o.Ubicacion,
+                    Presupuesto = o.Presupuesto,
+                    FechaUltimaHabilitacion = o.FechaUltimaHabilitacion,
+                    FechaVencimientoHabilitacion = o.FechaVencimientoHabilitacion,
+                    MotivoNoHabilitacion = o.MotivoNoHabilitacion,
+                    EstadoObra = o.EstadoObra,
+                    EstadoHabilitacionObra = o.EstadoHabilitacion
+                }).ToList();
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error: {ex.Message}");
-                return new List<Obras>();
+                return new List<ObraPorEmpresaDTO>();
             }
         }
 
@@ -147,12 +173,16 @@ namespace ProyectoSia2026.Repository.Servicios
         {
             try
             {
-                var existingWork = await dataBase.Obras
-                    .FirstOrDefaultAsync(w => w.Id == workId);
+                var existingWork = await dataBase.Obras.FirstOrDefaultAsync(w => w.Id == workId);
 
                 if (existingWork == null)
                 {
                     return "No existe la obra.";
+                }
+
+                if (existingWork.InformeHabilitanteId == null)
+                {
+                    return "No existe inspector especificado.";
                 }
 
                 if (string.IsNullOrWhiteSpace(work.NombreObra))
@@ -176,6 +206,7 @@ namespace ProyectoSia2026.Repository.Servicios
                 }
 
                 existingWork.EmpresaId = work.EmpresaId;
+                existingWork.InformeHabilitanteId = work.InformeHabilitanteId;
                 existingWork.NombreObra = work.NombreObra;
                 existingWork.Ubicacion = work.Ubicacion;
                 existingWork.Presupuesto = work.Presupuesto;

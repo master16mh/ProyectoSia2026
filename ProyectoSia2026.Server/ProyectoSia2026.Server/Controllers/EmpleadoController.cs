@@ -25,7 +25,7 @@ namespace ProyectoSia2026.Server.Controllers
         public async Task<ActionResult<List<EmpleadosPropiosListaDTO>>> GetAllEmployees()
         {
             var employees = await empleadoServicio.GetAllEmployees();
-            if (employees == null)
+            if (employees == null || employees.Count == 0)
             {
                 return NotFound();
             }
@@ -33,9 +33,9 @@ namespace ProyectoSia2026.Server.Controllers
         }
 
         [HttpGet("Id/{id:int}")]
-        public async Task<ActionResult<EmpleadoPropioDTO>> GetEmployeeById(int Id)
+        public async Task<ActionResult<EmpleadoPropioDTO>> GetEmployeeById(int id)
         {
-            var employee = await empleadoServicio.GetEmployeeById(Id);
+            var employee = await empleadoServicio.GetEmployeeById(id);
             if (employee == null)
             {
                 return NotFound();
@@ -54,7 +54,7 @@ namespace ProyectoSia2026.Server.Controllers
             return Ok(employee);
         }
 
-        [HttpPost]
+        [HttpPost("EmpleadoPropio")]
         public async Task<ActionResult> Post(EmpleadoPropioCargarDTO cargarDTO)
         {
             var employeCargar = new EmpleadosPropios

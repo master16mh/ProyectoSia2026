@@ -23,6 +23,8 @@ builder.Services.AddScoped<IEmpresasServicio, EmpresasServicio>();
 
 builder.Services.AddScoped<ICargoServicio, CargoServicio>();
 
+builder.Services.AddScoped<IEmpleadoServicio, EmpleadoServicio>();
+
 
 
 

@@ -25,11 +25,8 @@ namespace ProyectoSia2026.Repository.Servicios
             {
                 var employees = await dataBase.EmpleadoPropio.Select(e => new EmpleadosPropiosListaDTO
                 {
-                    Id = e.Id,
-                    EmpresaId = e.EmpresaId,
                     Nombre = e.Nombre,
                     Apellido = e.Apellido,
-                    CargoId = e.CargoId,
                     Cargo = e.Cargo.Nombre,
                 }).ToListAsync();
                 if (employees.Count == 0)
@@ -49,7 +46,7 @@ namespace ProyectoSia2026.Repository.Servicios
         {
             try
             {
-                var employee = await dataBase.EmpleadoPropio.FirstOrDefaultAsync(e => e.Id == employeeId);
+                var employee = await dataBase.EmpleadoPropio.Include(e => e.Cargo).FirstOrDefaultAsync(e => e.Id == employeeId);
                 if (employee == null)
                 {
                     Console.WriteLine("No existe el empleado.");
@@ -57,15 +54,13 @@ namespace ProyectoSia2026.Repository.Servicios
                 }
                 return new EmpleadoPropioDTO
                 {
-                    Id = employee.Id,
-                    EmpresaId = employee.EmpresaId,
                     Nombre = employee.Nombre,
                     Apellido = employee.Apellido,
                     DNI = employee.DNI,
                     Email = employee.Email,
                     Telefono = employee.Telefono,
-                    DireccionEmpleado = employee.DireccionHogarEmpleado,
-                    Cargo = employee.Cargo.Nombre
+                    Cargo = employee.Cargo.Nombre,
+                    DireccionEmpleado = employee.DireccionHogarEmpleado
                 };
             }
             catch (Exception ex)
@@ -79,16 +74,14 @@ namespace ProyectoSia2026.Repository.Servicios
         {
             try
             {
-                var employees = await dataBase.EmpleadoPropio.Where(e => EF.Functions.Collate(e.Nombre, "Latin1_General_100_CI_AI").Contains(nombre)).ToListAsync();
+                var employees = await dataBase.EmpleadoPropio.Include(e => e.Cargo).Where(e => EF.Functions.Collate(e.Nombre, "Latin1_General_100_CI_AI").Contains(nombre)).ToListAsync();
                 if (employees == null || employees.Count == 0)
                 {
                     Console.WriteLine("No se encontraron empleados con el nombre proporcionado.");
-                    return new List<EmpleadoPropioDTO>();
+                    return null;
                 }
                 return employees.Select(employee => new EmpleadoPropioDTO
                 {
-                    Id = employee.Id,
-                    EmpresaId = employee.EmpresaId,
                     Nombre = employee.Nombre,
                     Apellido = employee.Apellido,
                     DNI = employee.DNI,
@@ -101,7 +94,7 @@ namespace ProyectoSia2026.Repository.Servicios
             catch (Exception ex)
             {
                 Console.WriteLine($"Error: {ex.Message}");
-                return new List<EmpleadoPropioDTO>();
+                return null;
             }
         }
 
@@ -109,10 +102,17 @@ namespace ProyectoSia2026.Repository.Servicios
         {
             try
             {
-                var existingEmployee = await dataBase.EmpleadoPropio.AnyAsync(e => e.DNI == employee.DNI && e.EmpresaId == employee.EmpresaId);
+                var existingEmployee = await dataBase.EmpleadoPropio.AnyAsync(e => e.DNI == employee.DNI);
                 if (existingEmployee)
                 {
                     return "El empleado ya existe.";
+                }
+
+                var empresaPropia = await dataBase.Empresas.FirstOrDefaultAsync(e => e.EsMiEmpresa);
+
+                if (empresaPropia == null)
+                {
+                    return "No hay una empresa propia registrada.";
                 }
 
                 if (string.IsNullOrEmpty(employee.Nombre) || string.IsNullOrEmpty(employee.Apellido) || string.IsNullOrEmpty(employee.DNI) ||
@@ -128,7 +128,7 @@ namespace ProyectoSia2026.Repository.Servicios
 
                 var newEmployee = new EmpleadosPropios
                 {
-                    EmpresaId = employee.EmpresaId,
+                    EmpresaId = empresaPropia.Id,
                     Nombre = employee.Nombre,
                     Apellido = employee.Apellido,
                     DNI = employee.DNI,
@@ -164,8 +164,7 @@ namespace ProyectoSia2026.Repository.Servicios
                     return "Todos los campos son obligatorios.";
                 }
 
-                var dniExists = await dataBase.EmpleadoPropio
-                    .AnyAsync((e => e.DNI == modifyEmployee.DNI && e.EmpresaId == existingEmployee.EmpresaId && e.Id != modifyEmployee.Id));
+                var dniExists = await dataBase.EmpleadoPropio.AnyAsync((e => e.DNI == modifyEmployee.DNI && e.EmpresaId == existingEmployee.EmpresaId && e.Id != modifyEmployee.Id));
                 if (dniExists)
                 {
                     return "El DNI ya pertenece a otro empleado.";

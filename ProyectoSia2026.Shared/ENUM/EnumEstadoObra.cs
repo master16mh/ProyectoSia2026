@@ -11,6 +11,7 @@ namespace ProyectoSia2026.Shared.ENUM
         Ninguno = 0,
         Iniciada = 1,
         Pausada = 2,
-        Terminada = 3
+        Terminada = 3,
+        Clausurada = 4
     }
 }

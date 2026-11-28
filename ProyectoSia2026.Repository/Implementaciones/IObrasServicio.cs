@@ -7,8 +7,8 @@ namespace ProyectoSia2026.Repository.Implementaciones
     {
         Task<List<ObraListaDTO>> GetAllWorks();
         Task<Obras> GetWorkById(int Id);
-        Task<List<Obras>> GetWorkByName(string nombre);
-        Task<List<Obras>> GetWorksByEnterprise(int enterpriseId);
+        Task<ObraPorEmpresaDTO> GetWorkByName(string nombre);
+        Task<List<ObraPorEmpresaDTO>> GetWorksByEnterprise(string nombreEmpresa);
         Task<string> AddWork(Obras work);
         Task<string> ModifyWork(ModificarObraDTO dto, int workId);
     }
