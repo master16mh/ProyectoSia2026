@@ -3,6 +3,8 @@ using ProyectoSia2026.BD;
 using ProyectoSia2026.Repository.Implementaciones;
 using ProyectoSia2026.Repository.Servicios;
 using ProyectoSia2026.Server.Components;
+using Microsoft.AspNetCore.Components;
+using System.Net.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 #region Configurar constructor de la aplicación y sus servicios
@@ -38,7 +40,14 @@ builder.Services.AddServerSideBlazor()
             .AddCircuitOptions(options => { options.DetailedErrors = true; });
 
 #endregion
+// HttpClient para componentes ejecutados en Server
+builder.Services.AddScoped(sp =>{ var navigationManager = sp.GetRequiredService<NavigationManager>();
 
+    return new HttpClient
+    {
+        BaseAddress = new Uri(navigationManager.BaseUri)
+    };
+});
 var app = builder.Build();
 #region Construccion la aplicacion y área de middlewares
 

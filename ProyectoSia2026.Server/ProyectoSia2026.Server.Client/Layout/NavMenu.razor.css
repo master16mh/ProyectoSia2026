@@ -52,10 +52,13 @@
 }
 
 .bi-buildings {
-    font-size: 1.25rem;
-    display: flex;
-    justify-content: center;
-    cursor: pointer;
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3E%3Cpath d='M6.5 1A1.5 1.5 0 0 0 5 2.5v11h6v-11A1.5 1.5 0 0 0 9.5 1h-3zM2 5a1 1 0 0 0-1 1v7.5A1.5 1.5 0 0 0 2.5 15H4V5H2zm12 2h-1v8h1.5a1.5 1.5 0 0 0 1.5-1.5V8a1 1 0 0 0-1-1zM7 3h1v1H7zm0 3h1v1H7zm0 3h1v1H7zm2-6h1v1H9zm0 3h1v1H9zm0 3h1v1H9z'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
 }
 
 .nav-item {
@@ -100,18 +103,79 @@
 .navbar-toggler:checked ~ .nav-scrollable {
     display: block;
 }
-
 @media (min-width: 641px) {
+
     .navbar-toggler {
-        display: none;
+        display: none !important;
     }
 
     .nav-scrollable {
-        /* Never collapse the sidebar for wide screens */
-        display: block;
-
-        /* Allow sidebar to scroll for tall menus */
+        display: block !important;
         height: calc(100vh - 3.5rem);
-        overflow-y: auto;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .nav-item {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+        .nav-item ::deep .nav-link {
+            justify-content: flex-start;
+            padding: 0 25px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+    .nav-text {
+        display: inline-block;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateX(-8px);
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    .bi {
+        display: inline-block !important;
+        width: 24px !important;
+        height: 24px !important;
+        min-width: 24px;
+        margin-right: 0 !important;
+        flex-shrink: 0;
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+
+    /* Sidebar compacta: iconos centrados */
+    .nav-item ::deep .nav-link {
+        gap: 0;
+    }
+
+    .navbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 0 25px;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+        .navbar-brand .bi {
+            min-width: 24px;
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+    .brand-text {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateX(-8px);
+        transition: opacity 0.4s ease, transform 0.4s ease;
     }
 }

@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.9.12112.369 stable
+VisualStudioVersion = 18.9.12112.369
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProyectoSia2026.Server", "ProyectoSia2026.Server\ProyectoSia2026.Server\ProyectoSia2026.Server.csproj", "{9E6A974E-E381-45A5-A8CA-6B545EA0A7E1}"
 EndProject
