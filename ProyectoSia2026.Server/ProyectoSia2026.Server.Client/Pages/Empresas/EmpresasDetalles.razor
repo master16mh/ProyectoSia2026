@@ -1,0 +1,49 @@
+﻿@page "/empresas/detalles/{Id:int}"
+@using ProyectoSia2026.Shared.DTOS.Empresas
+@inject NavigationManager Navigation
+@inject HttpClient Http
+
+<h3>Detalles de empresa</h3>
+
+<div class="mb-3">
+    <button class="btn btn-volver"
+            @onclick="VolverALista">
+        Volver a la lista de empresas
+    </button>
+</div>
+
+@if (empresa == null)
+{
+    <p>Cargando empresa...</p>
+}
+else
+{
+    <div class="card p-3">
+        <h5>@empresa.Nombre</h5>
+
+        <p>Razón Social: @empresa.RazonSocial</p>
+        <p>CUIT: @empresa.CUIT</p>
+        <p>Dirección: @empresa.Direccion</p>
+        <p>Teléfono: @empresa.Telefono</p>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private EmpresaDetalleDTO? empresa;
+
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        empresa = await Http.GetFromJsonAsync<EmpresaDetalleDTO>(
+            $"api/empresas/Id/{Id}");
+    }
+
+    private void VolverALista()
+    {
+        Navigation.NavigateTo("/empresas");
+    }
+}

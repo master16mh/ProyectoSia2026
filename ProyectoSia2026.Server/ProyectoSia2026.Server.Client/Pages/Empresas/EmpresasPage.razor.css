@@ -1,0 +1,15 @@
+﻿.btn-primary  {
+    background-color: green;
+    color: white;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+    .btn-primary:hover {
+        background-color: mediumblue;
+        transform: translateY(-2px);
+    }
+
+    .btn-primary:active {
+    transform: scale(0.97);
+    }

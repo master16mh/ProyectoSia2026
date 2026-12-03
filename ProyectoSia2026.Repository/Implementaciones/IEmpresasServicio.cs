@@ -6,10 +6,10 @@ namespace ProyectoSia2026.Repository.Implementaciones
     public interface IEmpresasServicio
     {
         Task<List<EmpresaListaDTO>> GetAllEnterprises();
-        Task<Empresas> GetEnterpriseById(int Id);
-        Task<List<Empresas>> GetEnterpriseByName(string nombre);
-        Task<Empresas> GetEnterpriseByCUIT(string cuit);
+        Task<EmpresaDetalleDTO> GetEnterpriseById(int Id);
+        Task<List<EmpresaListaDTO>> GetEnterpriseByName(string nombre);
+        Task<EmpresaListaDTO> GetEnterpriseByCUIT(string cuit);
         Task<string> AddEnterprise(Empresas enterpriseId);
-        Task<string> ModifyEnterprise(Empresas enterprise, int enterpriseId);
+        Task<string> ModifyEnterprise(EmpresaModificarDTO enterprise, int enterpriseId);
     }
 }

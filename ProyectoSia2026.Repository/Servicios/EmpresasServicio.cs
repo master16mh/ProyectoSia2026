@@ -27,6 +27,7 @@ namespace ProyectoSia2026.Repository.Servicios
             {
                 var enterprises = await dataBase.Empresas.Select(e => new EmpresaListaDTO
                 {
+                    Id = e.Id,
                     Nombre = e.Nombre,
                     Direccion = e.Direccion,
                     Telefono = e.Telefono
@@ -47,17 +48,33 @@ namespace ProyectoSia2026.Repository.Servicios
             }
         }
 
-        public async Task<Empresas> GetEnterpriseById(int enterpriseId)
+        public async Task<EmpresaDetalleDTO> GetEnterpriseById(int enterpriseId)
         {
             try
             {
-                var enterprise = await dataBase.Empresas.FirstOrDefaultAsync(e => e.Id == enterpriseId);
+                var enterprise = await dataBase.Empresas
+                    .Include(e => e.EmpleadosPropios)
+                    .Include(e => e.Obras)
+                    .Include(e => e.ContactosEmpresas)
+                    .FirstOrDefaultAsync(e => e.Id == enterpriseId);
+
                 if (enterprise == null)
                 {
                     Console.WriteLine("No existe la empresa.");
                     return null;
                 }
-                return enterprise;
+
+                return new EmpresaDetalleDTO
+                {
+                    Id = enterprise.Id,
+                    EsMiEmpresa = enterprise.EsMiEmpresa,
+                    Nombre = enterprise.Nombre,
+                    RazonSocial = enterprise.RazonSocial,
+                    CUIT = enterprise.CUIT,
+                    Direccion = enterprise.Direccion,
+                    Telefono = enterprise.Telefono,
+                    Estado = enterprise.Estado
+                };
             }
             catch (Exception ex)
             {
@@ -66,11 +83,16 @@ namespace ProyectoSia2026.Repository.Servicios
             }
         }
 
-        public async Task<List<Empresas>> GetEnterpriseByName(string nombre)
+        public async Task<List<EmpresaListaDTO>> GetEnterpriseByName(string nombre)
         {
             try
             {
-                var enterprise = await dataBase.Empresas.Where(e => EF.Functions.Collate(e.Nombre, "Latin1_General_100_CI_AI").Contains(nombre)).ToListAsync();
+                var enterprise = await dataBase.Empresas.Where(e => EF.Functions.Collate(e.Nombre, "Latin1_General_100_CI_AI").Contains(nombre)).Select(e => new EmpresaListaDTO
+                {
+                    Nombre = e.Nombre,
+                    Direccion = e.Direccion,
+                    Telefono = e.Telefono
+                }).ToListAsync();
                 if (enterprise == null)
                 {
                     Console.WriteLine("No existe la empresa con el nombre proporcionado.");
@@ -85,7 +107,7 @@ namespace ProyectoSia2026.Repository.Servicios
             }
         }
 
-        public async Task<Empresas> GetEnterpriseByCUIT(string cuit)
+        public async Task<EmpresaListaDTO> GetEnterpriseByCUIT(string cuit)
         {
             try
             {
@@ -95,7 +117,12 @@ namespace ProyectoSia2026.Repository.Servicios
                     Console.WriteLine("No existe la empresa con el CUIT proporcionado.");
                     return null;
                 }
-                return enterprise;
+                return new EmpresaListaDTO
+                {
+                    Nombre = enterprise.Nombre,
+                    Direccion = enterprise.Direccion,
+                    Telefono = enterprise.Telefono
+                };
             }
             catch (Exception ex)
             {
@@ -144,7 +171,7 @@ namespace ProyectoSia2026.Repository.Servicios
             }
         }
 
-        public async Task<string> ModifyEnterprise(Empresas enterprise, int enterpriseId)
+        public async Task<string> ModifyEnterprise(EmpresaModificarDTO enterprise, int enterpriseId)
         {
             try
             {
@@ -161,6 +188,7 @@ namespace ProyectoSia2026.Repository.Servicios
                 existingEnterprise.Nombre = enterprise.Nombre;
                 existingEnterprise.RazonSocial = enterprise.RazonSocial;
                 existingEnterprise.Direccion = enterprise.Direccion;
+                existingEnterprise.CUIT = enterprise.CUIT;
                 existingEnterprise.Estado = enterprise.Estado;
 
                 dataBase.Empresas.Update(existingEnterprise);

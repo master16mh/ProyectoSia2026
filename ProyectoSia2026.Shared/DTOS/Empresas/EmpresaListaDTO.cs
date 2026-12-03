@@ -13,6 +13,7 @@ namespace ProyectoSia2026.Shared.DTOS.Empresas
 {
     public class EmpresaListaDTO
     {
+        public int Id { get; set; }
         public string Nombre { get; set; }
         public string Direccion { get; set; }
         public string Telefono { get; set; }

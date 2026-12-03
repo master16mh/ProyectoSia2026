@@ -1,0 +1,206 @@
+﻿@page "/empresas"
+@using ProyectoSia2026.Shared.DTOS.Empresas
+@inject NavigationManager Navigation
+@inject HttpClient Http
+
+<h3>Empresas</h3>
+
+<div class="mb-3">
+    <input class="form-control"
+           placeholder="Buscar empresa por nombre..."
+           value="@nombreBusqueda"
+           @oninput="BuscarEmpresasPorNombre" />
+
+    <button class="btn btn-primary mt-2"
+            @onclick="() => mostrarFormulario = true">
+        Añadir Empresa
+    </button>
+</div>
+@if (mostrarFormulario)
+{
+    <div class="modal fade show d-block" tabindex="-1"
+         style="background-color: rgba(0,0,0,0.5);">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                
+                <EditForm Model="nuevaEmpresa" OnValidSubmit="AgregarEmpresaAsociada">
+                    <DataAnnotationsValidator />
+                    <div class="modal-header">
+                        <h5 class="modal-title">Asociar empresa</h5>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+                            <label>Nombre</label>
+                            <InputText @bind-Value="nuevaEmpresa.Nombre"
+                                       class="form-control" />
+                            <ValidationMessage For="@(() => nuevaEmpresa.Nombre)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Razón Social</label>
+                            <InputText @bind-Value="nuevaEmpresa.RazonSocial"
+                                       class="form-control" />
+                            <ValidationMessage For="@(() => nuevaEmpresa.RazonSocial)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label>CUIT</label>
+                            <InputText @bind-Value="nuevaEmpresa.CUIT"
+                                       class="form-control" />
+                            <ValidationMessage For="@(() => nuevaEmpresa.CUIT)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Dirección</label>
+                            <InputText @bind-Value="nuevaEmpresa.Direccion"
+                                       class="form-control" />
+                            <ValidationMessage For="@(() => nuevaEmpresa.Direccion)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Teléfono</label>
+                            <InputText @bind-Value="nuevaEmpresa.Telefono"
+                                       class="form-control" />
+                            <ValidationMessage For="@(() => nuevaEmpresa.Telefono)" />
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">
+                            Guardar empresa
+                        </button>
+
+                        <button type="button" class="btn btn-secondary" style="background-color : red;"
+                                @onclick="CerrarFormulario">
+                            Cancelar
+                        </button>       
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+@if (empresas == null)
+{
+    <p>Cargando empresas...</p>
+}
+else if (empresas.Count == 0)
+{
+    <p>No hay empresas registradas.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Dirección</th>
+                <th>Teléfono</th>
+                <th>Información</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var empresa in empresas)
+            {
+                <tr>
+                    <td>@empresa.Nombre</td>
+                    <td>@empresa.Direccion</td>
+                    <td>@empresa.Telefono</td>
+                    <td>
+                        <button class="btn btn-info btn-sm"
+                                @onclick="() => VerDetalles(empresa.Id)">
+                            Ver detalles
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private string nombreBusqueda = "";
+    private List<EmpresaListaDTO>? empresas;
+    private EmpresaCrearDTO nuevaEmpresa = new EmpresaCrearDTO();
+    private bool mostrarFormulario = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            empresas = await Http.GetFromJsonAsync<List<EmpresaListaDTO>>(
+                "api/Empresas"
+            ) ?? new List<EmpresaListaDTO>();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al cargar empresas: {ex.Message}");
+            empresas = new List<EmpresaListaDTO>();
+        }
+    }
+
+    private async Task BuscarEmpresasPorNombre(ChangeEventArgs e)
+    {
+        nombreBusqueda = e.Value?.ToString() ?? "";
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(nombreBusqueda))
+            {
+                empresas = await Http.GetFromJsonAsync<List<EmpresaListaDTO>>(
+                    "api/Empresas"
+                ) ?? new List<EmpresaListaDTO>();
+            }
+            else
+            {
+                empresas = await Http.GetFromJsonAsync<List<EmpresaListaDTO>>(
+                    $"api/Empresas/Nombre/{Uri.EscapeDataString(nombreBusqueda)}"
+                ) ?? new List<EmpresaListaDTO>();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al buscar empresas: {ex.Message}");
+        }
+    }
+
+    private async Task AgregarEmpresaAsociada()
+    {
+        try
+        {
+            var respuesta = await Http.PostAsJsonAsync("api/Empresas", nuevaEmpresa);
+
+            if (respuesta.IsSuccessStatusCode)
+            {
+                CerrarFormulario();
+
+                empresas = await Http.GetFromJsonAsync<List<EmpresaListaDTO>>("api/Empresas") ?? new List<EmpresaListaDTO>();
+            }
+            else
+            {
+                Console.WriteLine("No se pudo crear la empresa.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al agregar empresa: {ex.Message}");
+        }
+    }
+
+    private void VerDetalles(int id)
+    {
+        Navigation.NavigateTo($"/empresas/detalles/{id}");
+    }
+
+
+    private void CerrarFormulario()
+    {
+        mostrarFormulario = false;
+        nuevaEmpresa = new EmpresaCrearDTO();
+    }
+}

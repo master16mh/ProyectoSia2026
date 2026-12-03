@@ -27,7 +27,7 @@ namespace ProyectoSia2026.Server.Controllers
         }
 
         [HttpGet("Id/{id:int}")]
-        public async Task<ActionResult<Empresas>> GetEnterpriseById(int id)
+        public async Task<ActionResult<EmpresaDetalleDTO>> GetEnterpriseById(int id)
         {
             Console.WriteLine($"Id recibido: {id}");
             var enterprise = await empresasServicio.GetEnterpriseById(id);
@@ -39,7 +39,7 @@ namespace ProyectoSia2026.Server.Controllers
         }
 
         [HttpGet("Cuit/{cuit}")]
-        public async Task<ActionResult<Empresas>> GetEnterpriseByCUIT(string cuit)
+        public async Task<ActionResult<EmpresaListaDTO>> GetEnterpriseByCUIT(string cuit)
         {
             var enterprise = await empresasServicio.GetEnterpriseByCUIT(cuit);
             if (enterprise == null)
@@ -50,7 +50,7 @@ namespace ProyectoSia2026.Server.Controllers
         }
 
         [HttpGet("Nombre/{nombre}")]
-        public async Task<ActionResult<Empresas>> GetEnterpriseByName(string nombre)
+        public async Task<ActionResult<EmpresaListaDTO>> GetEnterpriseByName(string nombre)
         {
             var enterprise = await empresasServicio.GetEnterpriseByName(nombre);
             if (enterprise == null)
@@ -90,8 +90,8 @@ namespace ProyectoSia2026.Server.Controllers
             empresaModificar.RazonSocial = empresaModificarDTO.RazonSocial;
             empresaModificar.Direccion = empresaModificarDTO.Direccion;
             empresaModificar.Estado = empresaModificarDTO.Estado;
-
-            var resultado = await empresasServicio.ModifyEnterprise(empresaModificar, id);
+            empresaModificar.CUIT = empresaModificarDTO.CUIT;
+            var resultado = await empresasServicio.ModifyEnterprise(empresaModificarDTO, id);
             return Ok(resultado);
         }
     }

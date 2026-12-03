@@ -1,0 +1,15 @@
+﻿.btn-volver {
+    background-color: mediumblue;
+    color: white;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+    .btn-volver:hover {
+        background-color: green;
+        transform: translateY(-2px);
+    }
+
+    .btn-volver:active {
+        transform: scale(0.97);
+    }

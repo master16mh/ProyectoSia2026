@@ -15,7 +15,8 @@ namespace ProyectoSia2026.Shared.DTOS.Empresas
 
         [Required(ErrorMessage = "La razón social de la empresa es obligatorio")]
         public string RazonSocial { get; set; }
-
+        [Required(ErrorMessage = "El CUIT de la empresa es obligatorio")]
+        public string CUIT { get; set; }
         [Required(ErrorMessage = "La dirección de la empresa es obligatorio")]
         public string Direccion { get; set; }
         public EnumEstadoEmpresa Estado { get; set; } = EnumEstadoEmpresa.Vinculada;
